@@ -1,0 +1,80 @@
+:root {
+  color-scheme: light;
+  --admin-background: #f5f4f6;
+  --admin-surface: #fff;
+  --admin-text: #29242d;
+  --admin-muted: #615967;
+  --admin-line: #e9e4ea;
+  --admin-accent: #79374d;
+  --admin-accent-hover: #632b3e;
+  --admin-accent-soft: #f8edf1;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--admin-background);
+  color: var(--admin-text);
+  font: 400 14px/1.5 system-ui, "PingFang TC", "Noto Sans TC", sans-serif;
+}
+:focus-visible { outline: 2px solid var(--admin-accent); outline-offset: 2px; }
+
+.admin-button, .admin-input {
+  min-height: 40px;
+  border: 1px solid var(--admin-line);
+  border-radius: 7px;
+  background: var(--admin-surface);
+  color: var(--admin-text);
+  font: inherit;
+}
+.admin-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 13px;
+  cursor: pointer;
+  font-weight: 650;
+}
+.admin-button:hover { background: var(--admin-background); }
+.admin-button-primary {
+  border-color: var(--admin-accent);
+  background: var(--admin-accent);
+  color: #fff;
+}
+.admin-button-primary:hover { background: var(--admin-accent-hover); }
+.admin-button:disabled {
+  border-color: var(--admin-line);
+  background: var(--admin-background);
+  color: var(--admin-muted);
+  cursor: default;
+}
+.admin-input { display: block; width: 100%; min-width: 0; padding: 7px 10px; }
+
+.admin-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(100%, 560px);
+  height: 100dvh;
+  max-width: 100%;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--admin-surface);
+  color: var(--admin-text);
+  box-shadow: -12px 0 42px #21151d2e;
+}
+.admin-drawer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.admin-drawer::backdrop { background: #221a24a0; }
+.admin-drawer-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px clamp(16px, 4vw, 26px);
+  border-block-end: 1px solid var(--admin-line);
+}
+.admin-drawer-heading h2 { margin: 0; font-size: 21px; }
+.admin-drawer-close { padding-inline: 8px; border-color: transparent; color: var(--admin-muted); }
+.admin-drawer-close:hover { background: var(--admin-accent-soft); }

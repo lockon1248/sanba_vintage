@@ -6,7 +6,7 @@ import ProductCard from '../components/ProductCard.vue'
 import { catalog, categories, formatPrice, type Category, type Product } from '../data/catalog'
 
 defineProps<{ recentlyViewed: Product[] }>()
-const emit = defineEmits<{ open: [product: Product, opener: HTMLButtonElement] }>()
+const emit = defineEmits<{ home: [], open: [product: Product, opener: HTMLButtonElement] }>()
 
 const mobileQuery = window.matchMedia('(max-width: 767px)')
 const mobile = shallowRef(mobileQuery.matches)
@@ -64,7 +64,7 @@ function applyPrice(min: number, max: number) {
 <template>
   <div class="sc-layout">
     <nav class="sc-breadcrumb" aria-label="目前位置">
-      <button type="button" class="cursor-interaction" @click="selectCategory('all')">首頁</button>
+      <button type="button" class="cursor-interaction" @click="emit('home')">首頁</button>
       <ChevronRight aria-hidden="true" />
       <span aria-current="page">{{ categories[category] }}</span>
     </nav>
@@ -92,7 +92,7 @@ function applyPrice(min: number, max: number) {
       </section>
 
       <div class="sc-heading">
-        <h1>分類商品</h1>
+        <h1 id="sc-catalog-title" tabindex="-1">分類商品</h1>
         <div id="sc-mobile-sort-slot" class="sc-mobile-controls">
           <label class="sc-mobile-control">
             <span>分類</span>

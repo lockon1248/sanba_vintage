@@ -1,17 +1,29 @@
 <script setup lang="ts">
-import { computed, shallowRef } from 'vue'
+import { computed, nextTick, shallowRef, useTemplateRef } from 'vue'
 import { categories, formatPrice, productPhotos, type Product } from '../data/catalog'
 
-const props = defineProps<{ product: Product, quantity: number, fromHistory: boolean }>()
-const emit = defineEmits<{ back: [], add: [] }>()
+const props = defineProps<{ product: Product, cartQuantity: number, backLabel: string }>()
+const emit = defineEmits<{ back: [], add: [quantity: number] }>()
 
 const photos = computed(() => productPhotos(props.product))
 const photoIndex = shallowRef(0)
 const currentPhoto = computed(() => photos.value[photoIndex.value] ?? photos.value[0]!)
 const added = shallowRef(false)
+const selectedQuantity = shallowRef(1)
+const increaseButton = useTemplateRef<HTMLButtonElement>('increaseButton')
+
+async function decreaseQuantity() {
+  if (selectedQuantity.value <= 1) return
+
+  selectedQuantity.value -= 1
+  if (selectedQuantity.value === 1) {
+    await nextTick()
+    increaseButton.value?.focus()
+  }
+}
 
 function addProduct() {
-  emit('add')
+  emit('add', selectedQuantity.value)
   added.value = true
 }
 </script>
@@ -20,7 +32,7 @@ function addProduct() {
   <main class="sc-product-page" aria-labelledby="sc-detail-title">
     <div class="sc-product-nav">
       <button class="sc-back cursor-interaction" type="button" @click="emit('back')">
-        <span aria-hidden="true">←</span> {{ fromHistory ? '返回瀏覽記錄' : '返回商品列表' }}
+        <span aria-hidden="true">←</span> {{ backLabel }}
       </button>
       <span class="sc-detail-category">{{ categories[product.category] }}</span>
     </div>
@@ -41,8 +53,18 @@ function addProduct() {
         <h1 id="sc-detail-title">{{ product.name }}</h1>
         <p class="sc-detail-price">{{ formatPrice(product.price) }}</p>
         <div class="sc-buy">
+          <div class="sc-buy-quantity">
+            <span id="sc-buy-quantity-label">數量</span>
+            <div class="sc-quantity" role="group" aria-labelledby="sc-buy-quantity-label">
+              <button class="cursor-interaction" type="button" aria-label="減少數量"
+                :disabled="selectedQuantity <= 1" @click="decreaseQuantity">−</button>
+              <output aria-label="選購數量">{{ selectedQuantity }}</output>
+              <button ref="increaseButton" class="cursor-interaction" type="button" aria-label="增加數量"
+                @click="selectedQuantity += 1">+</button>
+            </div>
+          </div>
           <button class="sc-add cursor-interaction" type="button" @click="addProduct">加入購物車</button>
-          <p class="sc-buy-status" role="status">{{ added ? '已加入購物車 · ' + quantity + ' 件' : '' }}</p>
+          <p class="sc-buy-status" role="status">{{ added ? '已加入購物車 · ' + cartQuantity + ' 件' : '' }}</p>
         </div>
         <section class="sc-specification" aria-labelledby="sc-spec-title">
           <h2 id="sc-spec-title">商品特色</h2>

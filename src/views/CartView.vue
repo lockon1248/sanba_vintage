@@ -3,7 +3,7 @@ import { nextTick, useTemplateRef } from 'vue'
 import { formatPrice, type Product } from '../data/catalog'
 
 defineProps<{ items: { product: Product, quantity: number }[], subtotal: number }>()
-const emit = defineEmits<{ back: [], quantity: [id: string, quantity: number] }>()
+const emit = defineEmits<{ back: [], checkout: [], quantity: [id: string, quantity: number] }>()
 const backButton = useTemplateRef<HTMLButtonElement>('backButton')
 
 async function adjustQuantity(id: string, quantity: number, event: MouseEvent) {
@@ -54,6 +54,9 @@ async function removeProduct(id: string) {
       <section class="sc-cart-summary" aria-label="購物車小計">
         <span>商品小計</span>
         <strong aria-live="polite">{{ formatPrice(subtotal) }}</strong>
+        <button class="sc-add sc-cart-checkout cursor-interaction" type="button" @click="emit('checkout')">
+          前往結帳
+        </button>
       </section>
     </div>
   </main>

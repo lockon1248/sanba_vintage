@@ -28,6 +28,7 @@ html, body { margin: 0; }
   margin-inline: auto; min-height: 68px;
   display: flex; flex-wrap: wrap; align-items: center; gap: 5px 22px;
 }
+#sanba-catalog-direction .sc-brand-home { display: block; padding: 0; border: 0; background: transparent; }
 #sanba-catalog-direction .sc-brand {
   display: block;
   width: 60px;
@@ -341,7 +342,7 @@ html, body { margin: 0; }
   object-fit: cover;
   border-radius: 12px;
 }
-#sanba-catalog-direction .sc-detail-photo figcaption {
+#sanba-catalog-direction :is(.sc-detail-photo, .sc-home-photo) figcaption {
   position: absolute;
   right: 10px;
   bottom: 10px;
@@ -365,6 +366,7 @@ html, body { margin: 0; }
 #sanba-catalog-direction .sc-description h1 { color: var(--sc-ink); font-size: clamp(28px, 4.1vw, 45px); line-height: 1.2; overflow-wrap: anywhere; }
 #sanba-catalog-direction .sc-detail-price { margin-block: 9px 23px; color: var(--sc-berry); font-size: 19px; font-variant-numeric: tabular-nums; }
 #sanba-catalog-direction .sc-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; margin-bottom: 22px; }
+#sanba-catalog-direction .sc-buy-quantity { display: inline-flex; align-items: center; gap: 8px; }
 #sanba-catalog-direction .sc-add {
   min-height: 44px;
   padding: 8px 17px;
@@ -417,6 +419,7 @@ html, body { margin: 0; }
   background: var(--sc-blush);
 }
 #sanba-catalog-direction .sc-cart-summary strong { color: var(--sc-berry); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#sanba-catalog-direction .sc-cart-checkout { flex-basis: 100%; margin-block-start: 7px; }
 #sanba-catalog-direction .sc-breadcrumb {
   grid-column: 1 / -1;
   display: flex;
