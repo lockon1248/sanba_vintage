@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { onMounted, reactive, useTemplateRef } from 'vue'
+import { t, type MessageKey } from '../i18n'
 
 const props = defineProps<{
-  movement: { date: string; type: '進貨' | '出貨'; quantity: number; note: string } | null
+  movement: { date: string; type: 'in' | 'out'; quantity: number; note: MessageKey } | null
 }>()
 const emit = defineEmits<{ cancel: [] }>()
 
@@ -11,7 +12,7 @@ const draft = reactive({
   date: props.movement?.date ?? '',
   type: props.movement?.type ?? '',
   quantity: props.movement?.quantity ?? '',
-  note: props.movement?.note ?? '',
+  note: props.movement ? t(props.movement.note) : '',
 })
 
 onMounted(() => dateField.value?.focus())
@@ -19,30 +20,30 @@ onMounted(() => dateField.value?.focus())
 
 <template>
   <form class="movement-form" aria-labelledby="movement-form-title" @submit.prevent>
-    <h3 id="movement-form-title">{{ movement ? '編輯進出貨紀錄' : '登記進出貨' }}</h3>
+    <h3 id="movement-form-title">{{ t(movement ? 'editMovement' : 'recordMovement') }}</h3>
     <div class="movement-fields">
       <label class="movement-field">
-        <span>日期</span>
+        <span>{{ t('date') }}</span>
         <input ref="dateField" v-model="draft.date" class="admin-input" type="date">
       </label>
       <label class="movement-field">
-        <span>數量</span>
+        <span>{{ t('quantity') }}</span>
         <input v-model="draft.quantity" class="admin-input" type="number" inputmode="numeric">
       </label>
       <fieldset class="movement-types">
-        <legend>類型</legend>
-        <label><input v-model="draft.type" type="radio" name="movement-type" value="進貨"> 進貨</label>
-        <label><input v-model="draft.type" type="radio" name="movement-type" value="出貨"> 出貨</label>
+        <legend>{{ t('movementType') }}</legend>
+        <label><input v-model="draft.type" type="radio" name="movement-type" value="in"> {{ t('stockIn') }}</label>
+        <label><input v-model="draft.type" type="radio" name="movement-type" value="out"> {{ t('stockOut') }}</label>
       </fieldset>
       <label class="movement-field movement-note">
-        <span>備註</span>
+        <span>{{ t('note') }}</span>
         <textarea v-model="draft.note" class="admin-input" rows="3"></textarea>
       </label>
     </div>
     <footer class="movement-footer">
-      <span>介面預覽，資料不會儲存</span>
-      <button class="admin-button" type="button" @click="emit('cancel')">取消</button>
-      <button class="admin-button admin-button-primary" type="submit" disabled>儲存</button>
+      <span>{{ t('previewOnly') }}</span>
+      <button class="admin-button" type="button" @click="emit('cancel')">{{ t('cancel') }}</button>
+      <button class="admin-button admin-button-primary" type="submit" disabled>{{ t('save') }}</button>
     </footer>
   </form>
 </template>

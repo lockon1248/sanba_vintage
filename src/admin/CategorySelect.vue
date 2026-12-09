@@ -2,6 +2,7 @@
 import { Check, ChevronDown } from 'lucide-vue-next'
 import { computed, nextTick, onMounted, onUnmounted, shallowRef, useId, useTemplateRef } from 'vue'
 import { categories, type Category } from '../data/catalog'
+import { t } from '../i18n'
 
 const props = defineProps<{ includeAll?: boolean }>()
 const model = defineModel<Category | ''>({ required: true })
@@ -71,7 +72,7 @@ async function moveFocus(direction: number) {
     @keydown.down.prevent="moveFocus(1)"
     @keydown.up.prevent="moveFocus(-1)"
   >
-    <span :id="`${id}-label`">分類</span>
+    <span :id="`${id}-label`">{{ t('category') }}</span>
     <button
       :id="`${id}-trigger`"
       ref="trigger"
@@ -82,14 +83,14 @@ async function moveFocus(direction: number) {
       :aria-controls="`${id}-options`"
       @click="open = !open"
     >
-      {{ model ? categories[model] : '選擇分類' }}
+      {{ model ? t(categories[model]) : t('chooseCategory') }}
       <ChevronDown :size="16" aria-hidden="true" />
     </button>
 
     <ul v-show="open" :id="`${id}-options`" ref="menu" class="category-options">
       <li v-for="category in choices" :key="category">
         <button type="button" :aria-pressed="model === category" @click="selectCategory(category)">
-          {{ categories[category] }}
+          {{ t(categories[category]) }}
           <Check v-if="model === category" :size="16" aria-hidden="true" />
         </button>
       </li>

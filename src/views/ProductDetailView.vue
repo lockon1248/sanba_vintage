@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, shallowRef, useTemplateRef } from 'vue'
-import { categories, formatPrice, productPhotos, type Product } from '../data/catalog'
+import { categories, formatPrice, productDetails, productName, productPhotos, type Product } from '../data/catalog'
+import { language, t } from '../i18n'
 
 const props = defineProps<{ product: Product, cartQuantity: number, backLabel: string }>()
 const emit = defineEmits<{ back: [], add: [quantity: number] }>()
 
+const details = computed(() => productDetails(props.product, language.value))
 const photos = computed(() => productPhotos(props.product))
 const photoIndex = shallowRef(0)
 const currentPhoto = computed(() => photos.value[photoIndex.value] ?? photos.value[0]!)
@@ -34,42 +36,43 @@ function addProduct() {
       <button class="sc-back cursor-interaction" type="button" @click="emit('back')">
         <span aria-hidden="true">←</span> {{ backLabel }}
       </button>
-      <span class="sc-detail-category">{{ categories[product.category] }}</span>
+      <span class="sc-detail-category">{{ t(categories[product.category]) }}</span>
     </div>
     <div class="sc-detail">
       <div class="sc-gallery">
         <figure class="sc-detail-photo">
-          <img :src="currentPhoto.image" :alt="product.name + ' ' + currentPhoto.name" width="768" height="512">
-          <figcaption>AI 生成示意照</figcaption>
+          <img :src="currentPhoto.image" :alt="productName(product, language) + ' ' + t(currentPhoto.label)" width="768" height="512">
+          <figcaption>{{ t('aiPhoto') }}</figcaption>
         </figure>
-        <div v-if="photos.length > 1" class="sc-thumbnails" role="group" aria-label="商品照片">
-          <button v-for="(photo, index) in photos" :key="photo.name" class="cursor-interaction" type="button"
-            :aria-label="photo.name" :aria-pressed="index === photoIndex" @click="photoIndex = index">
+        <div v-if="photos.length > 1" class="sc-thumbnails" role="group" :aria-label="t('productPhotos')">
+          <button v-for="(photo, index) in photos" :key="photo.label" class="cursor-interaction" type="button"
+            :aria-label="t(photo.label)" :aria-pressed="index === photoIndex" @click="photoIndex = index">
             <img :src="photo.image" alt="" width="768" height="512">
           </button>
         </div>
       </div>
       <div class="sc-description">
-        <h1 id="sc-detail-title">{{ product.name }}</h1>
+        <h1 id="sc-detail-title">{{ productName(product, language) }}</h1>
         <p class="sc-detail-price">{{ formatPrice(product.price) }}</p>
         <div class="sc-buy">
           <div class="sc-buy-quantity">
-            <span id="sc-buy-quantity-label">數量</span>
+            <span id="sc-buy-quantity-label">{{ t('quantity') }}</span>
             <div class="sc-quantity" role="group" aria-labelledby="sc-buy-quantity-label">
-              <button class="cursor-interaction" type="button" aria-label="減少數量"
+              <button class="cursor-interaction" type="button" :aria-label="t('decreaseQuantity')"
                 :disabled="selectedQuantity <= 1" @click="decreaseQuantity">−</button>
-              <output aria-label="選購數量">{{ selectedQuantity }}</output>
-              <button ref="increaseButton" class="cursor-interaction" type="button" aria-label="增加數量"
+              <output :aria-label="t('selectedQuantity')">{{ selectedQuantity }}</output>
+              <button ref="increaseButton" class="cursor-interaction" type="button" :aria-label="t('increaseQuantity')"
                 @click="selectedQuantity += 1">+</button>
             </div>
           </div>
-          <button class="sc-add cursor-interaction" type="button" @click="addProduct">加入購物車</button>
-          <p class="sc-buy-status" role="status">{{ added ? '已加入購物車 · ' + cartQuantity + ' 件' : '' }}</p>
+          <button class="sc-add cursor-interaction" type="button" @click="addProduct">{{ t('addToCart') }}</button>
+          <p class="sc-buy-status" role="status">{{ added ? t('addedToCart', { count: cartQuantity }) : '' }}</p>
         </div>
-        <section class="sc-specification" aria-labelledby="sc-spec-title">
-          <h2 id="sc-spec-title">商品特色</h2>
-          <dl>
-            <div v-for="[label, value] in product.specs" :key="label">
+        <section v-if="details.description || details.specs.length" class="sc-specification" aria-labelledby="sc-spec-title">
+          <h2 id="sc-spec-title">{{ t('productSpecs') }}</h2>
+          <p v-if="details.description" class="sc-product-description">{{ details.description }}</p>
+          <dl v-if="details.specs.length">
+            <div v-for="[label, value] in details.specs" :key="label">
               <dt>{{ label }}</dt>
               <dd>{{ value }}</dd>
             </div>

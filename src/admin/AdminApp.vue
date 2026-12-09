@@ -2,7 +2,9 @@
 import { Package, Plus } from 'lucide-vue-next'
 import { shallowRef } from 'vue'
 import logo from '../assets/logo.png'
+import LanguageSwitch from '../components/LanguageSwitch.vue'
 import type { Product } from '../data/catalog'
+import { t } from '../i18n'
 import ProductForm from './ProductForm.vue'
 import ProductList from './ProductList.vue'
 import StockHistory from './StockHistory.vue'
@@ -21,25 +23,28 @@ function closeForm() {
       <div class="admin-brand">
         <img :src="logo" alt="" width="42" height="42">
         <div>
-          <strong>三八花兒</strong>
-          <span>管理後台</span>
+          <strong>{{ t('brand') }}</strong>
+          <span>{{ t('admin') }}</span>
         </div>
       </div>
-      <nav class="admin-nav" aria-label="後台導覽">
+      <nav class="admin-nav" :aria-label="t('adminNav')">
         <a href="./" aria-current="page">
           <Package :size="19" aria-hidden="true" />
-          商品管理
+          {{ t('productManagement') }}
         </a>
       </nav>
     </aside>
 
     <main class="admin-main">
       <header class="admin-heading">
-        <h1>商品管理</h1>
-        <button class="admin-button admin-button-primary" type="button" @click="formProduct = null">
-          <Plus :size="18" aria-hidden="true" />
-          新增商品
-        </button>
+        <h1>{{ t('productManagement') }}</h1>
+        <div class="admin-heading-actions">
+          <LanguageSwitch />
+          <button class="admin-button admin-button-primary" type="button" @click="formProduct = null">
+            <Plus :size="18" aria-hidden="true" />
+            {{ t('addProduct') }}
+          </button>
+        </div>
       </header>
       <ProductList @edit="formProduct = $event" @show-history="historyProduct = $event" />
     </main>
@@ -98,6 +103,7 @@ function closeForm() {
   gap: 12px;
   margin-block-end: 23px;
 }
+.admin-heading-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 .admin-heading h1 { margin: 0; font-size: clamp(24px, 3vw, 30px); letter-spacing: .02em; }
 @media (max-width: 720px) {
   .admin-layout { display: block; }

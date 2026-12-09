@@ -2,6 +2,7 @@
 import featuredPhoto from '../assets/featured1.webp'
 import ProductCard from '../components/ProductCard.vue'
 import { catalog, categories, type Product } from '../data/catalog'
+import { t } from '../i18n'
 
 const emit = defineEmits<{
   catalog: []
@@ -13,23 +14,23 @@ const emit = defineEmits<{
   <main class="sc-home" aria-labelledby="sc-home-title">
     <section class="sc-home-hero" aria-labelledby="sc-home-title">
       <div class="sc-home-intro">
-        <h1 id="sc-home-title" tabindex="-1">三八花兒</h1>
-        <p>三八花兒販售古著服飾、手作服裝與配件。</p>
-        <button class="sc-add cursor-interaction" type="button" @click="emit('catalog')">商品列表</button>
+        <h1 id="sc-home-title" tabindex="-1">{{ t('brand') }}</h1>
+        <p>{{ t('brandIntro') }}</p>
+        <button class="sc-add cursor-interaction" type="button" @click="emit('catalog')">{{ t('catalog') }}</button>
       </div>
       <figure class="sc-home-photo">
-        <img :src="featuredPhoto" alt="古著睡裙搭配手作蕾絲背心" width="768" height="512">
-        <figcaption>AI 生成示意照</figcaption>
+        <img :src="featuredPhoto" :alt="t('outfitAlt')" width="768" height="512">
+        <figcaption>{{ t('aiPhoto') }}</figcaption>
       </figure>
     </section>
 
     <section class="sc-home-products" aria-labelledby="sc-home-products-title">
-      <h2 id="sc-home-products-title">{{ categories.all }}</h2>
+      <h2 id="sc-home-products-title">{{ t(categories.all) }}</h2>
       <div class="sc-grid">
         <ProductCard v-for="product in catalog" :key="product.id" :product="product"
           @open="(item, opener) => emit('open', item, opener)" />
       </div>
-      <p class="sc-caption">商品照片為 AI 生成示意</p>
+      <p class="sc-caption">{{ t('aiPhotos') }}</p>
     </section>
   </main>
 </template>

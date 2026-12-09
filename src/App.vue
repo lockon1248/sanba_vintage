@@ -2,8 +2,10 @@
 import { ShoppingBag } from 'lucide-vue-next'
 import { nextTick, shallowRef, useTemplateRef } from 'vue'
 import logo from './assets/logo.png'
+import LanguageSwitch from './components/LanguageSwitch.vue'
 import { useShop } from './composables/useShop'
 import type { Product } from './data/catalog'
+import { t, type MessageKey } from './i18n'
 import CartView from './views/CartView.vue'
 import CatalogView from './views/CatalogView.vue'
 import CheckoutView from './views/CheckoutView.vue'
@@ -14,20 +16,20 @@ import StoreInfoView from './views/StoreInfoView.vue'
 import StoresView from './views/StoresView.vue'
 
 const sections = [
-  { id: 'home', label: '首頁' },
-  { id: 'catalog', label: '商品列表' },
-  { id: 'history', label: '瀏覽記錄' },
-  { id: 'stores', label: '門市' },
-  { id: 'info', label: '商店資訊' },
+  { id: 'home', label: 'home' },
+  { id: 'catalog', label: 'catalog' },
+  { id: 'history', label: 'history' },
+  { id: 'stores', label: 'stores' },
+  { id: 'info', label: 'storeInfo' },
 ] as const
 
 type Page = (typeof sections)[number]['id'] | 'detail' | 'cart' | 'checkout'
 type DetailSource = 'home' | 'catalog' | 'history'
 
-const detailBackLabels: Record<DetailSource, string> = {
-  home: '返回首頁',
-  catalog: '返回商品列表',
-  history: '返回瀏覽記錄',
+const detailBackLabels: Record<DetailSource, MessageKey> = {
+  home: 'backHome',
+  catalog: 'backCatalog',
+  history: 'backHistory',
 }
 
 const { quantities, recentlyViewed, cart, cartCount, subtotal, recordView, setQuantity } = useShop()
@@ -105,24 +107,25 @@ function addCurrentProduct(quantity: number) {
 </script>
 
 <template>
-  <div id="sanba-catalog-direction" ref="shop" lang="zh-Hant">
+  <div id="sanba-catalog-direction" ref="shop">
     <header class="sc-header">
       <div class="sc-header-inner">
-        <button class="sc-brand-home cursor-interaction" type="button" aria-label="三八花兒首頁" @click="openHome">
+        <button class="sc-brand-home cursor-interaction" type="button" :aria-label="t('brandHome')" @click="openHome">
           <img class="sc-brand" :src="logo" width="290" height="285" alt="">
         </button>
-        <span class="sc-header-label">古著 × 手作</span>
-        <nav class="sc-header-nav" aria-label="商城導覽">
+        <span class="sc-header-label">{{ t('vintageHandmade') }}</span>
+        <nav class="sc-header-nav" :aria-label="t('storeNav')">
           <button v-for="section in sections" :key="section.id" type="button" class="cursor-interaction"
             :aria-current="page === section.id ? 'page' : undefined" @click="navigate(section.id)">
-            {{ section.label }}
+            {{ t(section.label) }}
           </button>
         </nav>
         <button ref="cartButton" class="sc-cart-trigger cursor-interaction" type="button" @click="openCart">
           <ShoppingBag aria-hidden="true" />
-          <span>購物車</span>
+          <span>{{ t('cart') }}</span>
           <span class="sc-cart-count">{{ cartCount }}</span>
         </button>
+        <LanguageSwitch />
       </div>
     </header>
 
@@ -132,7 +135,7 @@ function addCurrentProduct(quantity: number) {
     <StoresView v-if="page === 'stores'" />
     <StoreInfoView v-if="page === 'info'" />
     <ProductDetailView v-if="currentProduct" v-show="page === 'detail'" :key="currentProduct.id"
-      :product="currentProduct" :cart-quantity="quantities[currentProduct.id] ?? 0" :back-label="detailBackLabels[detailSource]"
+      :product="currentProduct" :cart-quantity="quantities[currentProduct.id] ?? 0" :back-label="t(detailBackLabels[detailSource])"
       @back="returnFromDetail" @add="addCurrentProduct" />
     <CartView v-if="page === 'cart'" :items="cart" :subtotal="subtotal"
       @back="returnFromCart" @quantity="setQuantity" @checkout="openCheckout" />

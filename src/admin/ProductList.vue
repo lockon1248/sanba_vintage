@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Pencil, Search } from 'lucide-vue-next'
 import { computed, shallowRef } from 'vue'
-import { catalog, categories, formatPrice, type Category, type Product } from '../data/catalog'
+import { catalog, categories, formatPrice, productName, type Category, type Product } from '../data/catalog'
 import CategorySelect from './CategorySelect.vue'
+import { language, t } from '../i18n'
 
 const emit = defineEmits<{
   edit: [product: Product]
@@ -17,34 +18,35 @@ const filteredProducts = computed(() => {
 
   return catalog.filter(product => {
     const matchesCategory = category.value === 'all' || product.category === category.value
-    const matchesQuery = product.name.toLowerCase().includes(keyword) || product.id.toLowerCase().includes(keyword)
+    const matchesQuery = [product.name, product.english?.name ?? '', product.id]
+      .some(value => value.toLowerCase().includes(keyword))
     return matchesCategory && matchesQuery
   })
 })
 </script>
 
 <template>
-  <section class="product-panel" aria-label="商品列表">
+  <section class="product-panel" :aria-label="t('catalog')">
     <div class="product-filters">
       <label class="product-search">
-        <span>搜尋</span>
+        <span>{{ t('search') }}</span>
         <span class="search-input">
           <Search :size="17" aria-hidden="true" />
-          <input v-model="query" class="admin-input" type="search" placeholder="商品名稱或編號">
+          <input v-model="query" class="admin-input" type="search" :placeholder="t('searchProducts')">
         </span>
       </label>
       <CategorySelect v-model="category" class="product-category" include-all />
     </div>
 
-    <div class="table-scroll" tabindex="0" role="region" aria-label="商品資料表">
+    <div class="table-scroll" tabindex="0" role="region" :aria-label="t('productTable')">
       <table>
         <thead>
           <tr>
-            <th scope="col">商品名稱</th>
-            <th scope="col">商品編號</th>
-            <th scope="col">分類</th>
-            <th class="price" scope="col">售價</th>
-            <th class="actions" scope="col">操作</th>
+            <th scope="col">{{ t('productName') }}</th>
+            <th scope="col">{{ t('productId') }}</th>
+            <th scope="col">{{ t('category') }}</th>
+            <th class="price" scope="col">{{ t('price') }}</th>
+            <th class="actions" scope="col">{{ t('actions') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -52,32 +54,32 @@ const filteredProducts = computed(() => {
             <th scope="row">
               <div class="product-name">
                 <img :src="product.image" alt="" width="46" height="46">
-                {{ product.name }}
+                {{ productName(product, language) }}
               </div>
             </th>
             <td class="product-id">{{ product.id }}</td>
-            <td><span class="category-label">{{ categories[product.category] }}</span></td>
+            <td><span class="category-label">{{ t(categories[product.category]) }}</span></td>
             <td class="price">{{ formatPrice(product.price) }}</td>
             <td class="actions">
               <div class="row-actions">
-                <button class="admin-button row-button" type="button" :aria-label="`編輯 ${product.name}`" @click="emit('edit', product)">
+                <button class="admin-button row-button" type="button" :aria-label="t('editNamed', { name: productName(product, language) })" @click="emit('edit', product)">
                   <Pencil :size="15" aria-hidden="true" />
-                  編輯
+                  {{ t('edit') }}
                 </button>
-                <button class="admin-button row-button" type="button" :aria-label="`${product.name} 的進出貨紀錄`" @click="emit('showHistory', product)">
-                  進出貨紀錄
+                <button class="admin-button row-button" type="button" :aria-label="t('productStockHistory', { name: productName(product, language) })" @click="emit('showHistory', product)">
+                  {{ t('stockHistory') }}
                 </button>
               </div>
             </td>
           </tr>
           <tr v-if="!filteredProducts.length">
-            <td class="empty-row" colspan="5">查無符合條件的商品</td>
+            <td class="empty-row" colspan="5">{{ t('noMatchingProducts') }}</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <footer class="product-count" aria-live="polite">共 {{ filteredProducts.length }} 筆商品</footer>
+    <footer class="product-count" aria-live="polite">{{ t('adminProductCount', { count: filteredProducts.length }) }}</footer>
   </section>
 </template>
 

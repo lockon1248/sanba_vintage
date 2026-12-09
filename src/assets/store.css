@@ -380,6 +380,7 @@ html, body { margin: 0; }
 #sanba-catalog-direction .sc-buy-status { color: var(--sc-berry); font-size: 13px; }
 #sanba-catalog-direction .sc-specification { padding-top: 14px; border-top: 1px solid var(--sc-line); }
 #sanba-catalog-direction .sc-specification h2 { margin-bottom: 6px; font-size: 14px; font-weight: 650; }
+#sanba-catalog-direction .sc-product-description { white-space: pre-line; overflow-wrap: anywhere; }
 #sanba-catalog-direction .sc-specification dl > div { padding: 10px 0; border-bottom: 1px solid var(--sc-line); }
 #sanba-catalog-direction .sc-specification dt { font-weight: 600; }
 #sanba-catalog-direction .sc-specification dd { margin-top: 3px; color: var(--sc-muted); }
@@ -612,6 +613,7 @@ html, body { margin: 0; }
     text-overflow: ellipsis;
   }
   #sanba-catalog-direction .sc-mobile-controls :is(select, button):focus-visible { outline: 2px solid var(--sc-berry); }
+  #sanba-catalog-direction:lang(en) .sc-mobile-controls :is(select, button) { font-size: 14px; }
   #sanba-catalog-direction [data-category-select] { font-weight: 650; }
   #sanba-catalog-direction .sc-mobile-controls button span {
     display: block;

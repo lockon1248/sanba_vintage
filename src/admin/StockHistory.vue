@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { Plus, X } from 'lucide-vue-next'
 import { computed, nextTick, onMounted, shallowRef, useTemplateRef } from 'vue'
-import type { Product } from '../data/catalog'
+import { productName, type Product } from '../data/catalog'
 import StockMovementForm from './StockMovementForm.vue'
+import { language, t } from '../i18n'
 
 const props = defineProps<{ product: Product }>()
 const emit = defineEmits<{ close: [] }>()
 
 const sampleMovements = [
-  { id: 1, productId: 'P4484608904112', date: '2026-12-03', type: '出貨', quantity: 1, note: '出貨示意' },
-  { id: 2, productId: 'P4484608904112', date: '2026-12-01', type: '進貨', quantity: 2, note: '進貨示意' },
+  { id: 1, productId: 'P4484608904112', date: '2026-12-03', type: 'out', quantity: 1, note: 'sampleStockOut' },
+  { id: 2, productId: 'P4484608904112', date: '2026-12-01', type: 'in', quantity: 2, note: 'sampleStockIn' },
 ] as const
 const movements = computed(() => sampleMovements.filter(movement => movement.productId === props.product.id))
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
@@ -39,8 +40,8 @@ function cancelDialog(event: Event) {
 <template>
   <dialog ref="dialog" class="admin-drawer" aria-labelledby="stock-history-title" @close="emit('close')" @cancel="cancelDialog">
     <header class="admin-drawer-heading">
-      <h2 id="stock-history-title">進出貨紀錄</h2>
-      <button class="admin-button admin-drawer-close" type="button" aria-label="關閉" @click="dialog?.close()">
+      <h2 id="stock-history-title">{{ t('stockHistory') }}</h2>
+      <button class="admin-button admin-drawer-close" type="button" :aria-label="t('close')" @click="dialog?.close()">
         <X :size="21" aria-hidden="true" />
       </button>
     </header>
@@ -49,7 +50,7 @@ function cancelDialog(event: Event) {
       <div class="stock-product">
         <img :src="product.image" width="46" height="46" alt="">
         <div>
-          <strong>{{ product.name }}</strong>
+          <strong>{{ productName(product, language) }}</strong>
           <p>{{ product.id }}</p>
         </div>
       </div>
@@ -60,34 +61,34 @@ function cancelDialog(event: Event) {
         <div class="stock-actions">
           <button class="admin-button admin-button-primary" type="button" @click="openForm(null, $event)">
             <Plus :size="18" aria-hidden="true" />
-            登記進出貨
+            {{ t('recordMovement') }}
           </button>
         </div>
         <table>
-          <caption>示意資料</caption>
+          <caption>{{ t('sampleData') }}</caption>
           <thead>
             <tr>
-              <th scope="col">日期</th>
-              <th scope="col">類型</th>
-              <th class="quantity" scope="col">數量</th>
-              <th scope="col">備註</th>
-              <th class="actions" scope="col">操作</th>
+              <th scope="col">{{ t('date') }}</th>
+              <th scope="col">{{ t('movementType') }}</th>
+              <th class="quantity" scope="col">{{ t('quantity') }}</th>
+              <th scope="col">{{ t('note') }}</th>
+              <th class="actions" scope="col">{{ t('actions') }}</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="movement in movements" :key="movement.id">
               <td><time :datetime="movement.date">{{ movement.date }}</time></td>
-              <td>{{ movement.type }}</td>
+              <td>{{ t(movement.type === 'in' ? 'stockIn' : 'stockOut') }}</td>
               <td class="quantity">{{ movement.quantity }}</td>
-              <td>{{ movement.note }}</td>
+              <td>{{ t(movement.note) }}</td>
               <td class="actions">
-                <button class="admin-button stock-edit" type="button" :aria-label="`編輯 ${movement.date} ${movement.type}紀錄`" @click="openForm(movement, $event)">
-                  編輯
+                <button class="admin-button stock-edit" type="button" :aria-label="t('editDatedMovement', { date: movement.date, type: t(movement.type === 'in' ? 'stockIn' : 'stockOut') })" @click="openForm(movement, $event)">
+                  {{ t('edit') }}
                 </button>
               </td>
             </tr>
             <tr v-if="!movements.length">
-              <td class="empty-row" colspan="5">目前沒有進出貨紀錄</td>
+              <td class="empty-row" colspan="5">{{ t('emptyStockHistory') }}</td>
             </tr>
           </tbody>
         </table>

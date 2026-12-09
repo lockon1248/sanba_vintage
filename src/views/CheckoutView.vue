@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { shallowRef } from 'vue'
-import { formatPrice, type Product } from '../data/catalog'
+import { formatPrice, productName, type Product } from '../data/catalog'
+import { language, t } from '../i18n'
 
 defineProps<{ items: { product: Product, quantity: number }[], subtotal: number }>()
 const emit = defineEmits<{ back: [] }>()
@@ -10,79 +11,79 @@ const delivery = shallowRef<'home' | 'store' | ''>('')
 <template>
   <main class="sc-cart-page sc-checkout-page" aria-labelledby="sc-checkout-title">
     <button class="sc-back cursor-interaction" type="button" @click="emit('back')">
-      <span aria-hidden="true">←</span> 返回購物車
+      <span aria-hidden="true">←</span> {{ t('backCart') }}
     </button>
-    <h1 id="sc-checkout-title">結帳</h1>
+    <h1 id="sc-checkout-title">{{ t('checkout') }}</h1>
 
     <div class="sc-checkout-content">
       <div class="sc-checkout-sections">
         <fieldset class="sc-checkout-panel sc-delivery">
-          <legend>配送方式</legend>
+          <legend>{{ t('delivery') }}</legend>
           <label>
             <input v-model="delivery" type="radio" name="delivery" value="home">
-            宅配
+            {{ t('homeDelivery') }}
           </label>
           <label>
             <input v-model="delivery" type="radio" name="delivery" value="store">
-            超商取貨
+            {{ t('storePickup') }}
           </label>
         </fieldset>
 
         <section class="sc-checkout-panel" aria-labelledby="sc-recipient-title">
-          <h2 id="sc-recipient-title">收件資料</h2>
+          <h2 id="sc-recipient-title">{{ t('recipient') }}</h2>
           <div class="sc-recipient-fields">
             <label>
-              <span>姓名</span>
+              <span>{{ t('recipientName') }}</span>
               <input type="text" autocomplete="shipping name">
             </label>
             <label>
-              <span>手機</span>
+              <span>{{ t('mobile') }}</span>
               <input type="tel" autocomplete="shipping tel">
             </label>
             <label v-show="delivery === 'home'" class="sc-recipient-address">
-              <span>宅配地址</span>
+              <span>{{ t('deliveryAddress') }}</span>
               <textarea rows="2" autocomplete="shipping street-address"></textarea>
             </label>
             <div v-if="delivery === 'store'" class="sc-recipient-address">
-              <span>取貨門市</span>
-              <p class="sc-checkout-status">待設定</p>
+              <span>{{ t('pickupLocation') }}</span>
+              <p class="sc-checkout-status">{{ t('notConfigured') }}</p>
             </div>
           </div>
         </section>
 
         <section class="sc-checkout-panel" aria-labelledby="sc-payment-title">
-          <h2 id="sc-payment-title">付款方式</h2>
-          <p>信用卡（ACpay）</p>
-          <p class="sc-checkout-status">尚未設定 ACpay 測試付款</p>
+          <h2 id="sc-payment-title">{{ t('payment') }}</h2>
+          <p>{{ t('creditCard') }}</p>
+          <p class="sc-checkout-status">{{ t('paymentNotConfigured') }}</p>
         </section>
       </div>
 
       <section class="sc-checkout-panel sc-order-summary" aria-labelledby="sc-order-title">
-        <h2 id="sc-order-title">訂單摘要</h2>
+        <h2 id="sc-order-title">{{ t('orderSummary') }}</h2>
         <ul class="sc-order-items">
           <li v-for="{ product, quantity } in items" :key="product.id" class="sc-order-item">
             <img :src="product.image" alt="" width="768" height="512">
             <div class="sc-cart-product">
-              <strong>{{ product.name }}</strong>
+              <strong>{{ productName(product, language) }}</strong>
               <span data-item-unit-price>{{ formatPrice(product.price) }} × {{ quantity }}</span>
             </div>
           </li>
         </ul>
         <dl class="sc-order-totals">
           <div>
-            <dt>商品小計</dt>
+            <dt>{{ t('subtotal') }}</dt>
             <dd>{{ formatPrice(subtotal) }}</dd>
           </div>
           <div>
-            <dt>運費</dt>
-            <dd>待確認</dd>
+            <dt>{{ t('shippingFee') }}</dt>
+            <dd>{{ t('pending') }}</dd>
           </div>
           <div class="sc-order-total">
-            <dt>應付金額</dt>
-            <dd>待確認</dd>
+            <dt>{{ t('amountDue') }}</dt>
+            <dd>{{ t('pending') }}</dd>
           </div>
         </dl>
-        <button class="sc-add sc-pay" type="button" disabled>前往付款</button>
+        <button class="sc-add sc-pay" type="button" disabled>{{ t('goToPayment') }}</button>
       </section>
     </div>
   </main>
